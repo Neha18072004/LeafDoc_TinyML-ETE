@@ -1,0 +1,14 @@
+# The core high-performance web framework used to build our REST API
+fastapi
+# ASGI server to run the FastAPI application on our chosen port (host)
+uvicorn
+# Deep learning library used to load our trained MobileNetV2 .h5 model
+tensorflow
+# Python Imaging Library used to ingest, format, and resize uploaded byte streams into matrices
+pillow
+# Required by FastAPI to parse incoming "multipart/form-data" requests (image file uploads)
+python-multipart
+# Used for array manipulations, parsing model prediction vectors, and finding top classes
+numpy
+# Headless OpenCV version used specifically for generating the Grad-CAM heatmap overlay
+opencv-python-headless
