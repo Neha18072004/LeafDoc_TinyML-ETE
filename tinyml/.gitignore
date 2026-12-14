@@ -1,0 +1,13 @@
+# Local Python environment
+.venv/
+__pycache__/
+
+# Downloaded PlantVillage images (re-download; see README)
+data/pv_src/
+new plant diseases dataset*/
+*.zip
+
+# Temporary converter output
+output/_saved_model/
+
+.DS_Store

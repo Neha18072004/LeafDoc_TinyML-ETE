@@ -1,0 +1,57 @@
+{
+  "model": "leafdoc_mobilenetv1_025",
+  "model_type": "mobilenet_v1",
+  "img_size": 64,
+  "alpha": 0.25,
+  "classes": [
+    "Tomato___healthy",
+    "Tomato___Early_blight",
+    "Tomato___Late_blight",
+    "Potato___healthy",
+    "Potato___Early_blight",
+    "Pepper,_bell___healthy",
+    "Pepper,_bell___Bacterial_spot",
+    "Other_leaf"
+  ],
+  "params": 220600,
+  "tflite_ops": 30,
+  "train_images": 7790,
+  "val_images": 1875,
+  "train_minutes": 3.0,
+  "epochs_run": [
+    10,
+    40
+  ],
+  "size_bytes": {
+    "keras_file": 2914702,
+    "tflite_float32": 883628,
+    "tflite_int8": 322920
+  },
+  "float_val_acc": 0.9472,
+  "int8_val_acc": 0.9509333333333333,
+  "float_int8_agreement": 0.9866666666666667,
+  "per_source": {
+    "campus": {
+      "n": 10,
+      "float_acc": 1.0,
+      "int8_acc": 1.0
+    },
+    "plantvillage": {
+      "n": 1865,
+      "float_acc": 0.946916890080429,
+      "int8_acc": 0.9506702412868633
+    }
+  },
+  "arena_peak_bytes": 24576,
+  "arena_recommended_bytes": 65536,
+  "input_quant": {
+    "scale": 0.007843137718737125,
+    "zero_point": -1
+  },
+  "output_quant": {
+    "scale": 0.00390625,
+    "zero_point": -128
+  },
+  "fits_flash": true,
+  "fits_arena": true
+}
