@@ -6,9 +6,9 @@ GPU. The phone app is only the camera and the screen: it takes the photo,
 sends a 64×64 version over local WiFi, and shows the diagnosis that the ESP32
 computed.
 
-It is the TinyML version of [LeafScan](../README.md), the earlier web app in
-this repository (FastAPI + React + a 9.9 MB MobileNetV2). LeafScan is left
-untouched and still works as a separate demo.
+Setup and run instructions for every part are in the
+[main README](../README.md#running-leafdoc-on-your-system). This document is
+the technical report.
 
 <p align="center"><img src="docs/app_with_mock_esp32.png" width="45%"><br>
 <sub>The app after diagnosing a validation leaf. Here it is connected to
@@ -20,16 +20,16 @@ not the ESP32's.</sub></p>
 ## 1. Problem statement
 
 Crop diseases destroy 20–40% of global yield, and small farmers rarely have an
-agronomist nearby. LeafScan already diagnosed leaf photos, but it needs a
-computer running a Python server and a 9.9 MB model, which is not something
-you can leave in a field.
+agronomist nearby. A typical AI leaf diagnosis runs a large model (for example
+a 9.9 MB MobileNetV2) on a server or in the cloud, which needs a computer,
+power and connectivity: not something you can leave in a field.
 
 **Goal:** show that the diagnosis itself can run on a **cheap, low-power
 microcontroller**, with **no internet and no server**.
 
 ## 2. Why TinyML?
 
-| | Cloud / server AI (LeafScan) | TinyML on the ESP32 (LeafDoc) |
+| | Cloud / server AI | TinyML on the ESP32 (LeafDoc) |
 |---|---|---|
 | Internet needed | Yes (or a local server) | **No**: the phone talks to the ESP32 directly, even over the ESP32's own WiFi hotspot |
 | Where inference runs | PC / cloud GPU | **On the microcontroller** |
@@ -40,9 +40,9 @@ microcontroller**, with **no internet and no server**.
 
 ## 3. The key constraint: why we trained a *new* model
 
-The original LeafScan model **cannot run on an ESP32**:
+A standard server-side model (MobileNetV2, 224 px, 38 classes) **cannot run on an ESP32**:
 
-| | Original LeafScan model | Plain ESP32 (ESP32-WROOM-32) |
+| | Server model (MobileNetV2) | Plain ESP32 (ESP32-WROOM-32) |
 |---|---|---|
 | Size | 9.9 MB float32 weights | 4 MB flash in total, 1.3 MB per app by default |
 | Input | 224×224×3 | 520 KB of RAM in total, about 320 KB for data, **no PSRAM** |
@@ -80,8 +80,8 @@ it to 64×64 with exactly the same code as training → uploads the 12,288 raw
 bytes → the ESP32 writes them straight into the model's input tensor as they
 arrive (no extra image buffer) → runs the network → returns
 `{"class": "Tomato___Late_blight", "confidence": 91.4, "top3": [...], "timing_ms": {"upload": ..., "inference": ...}}`
-→ the app shows the diagnosis with the disease info and treatment ported from
-LeafScan.
+→ the app shows the diagnosis with the disease info and
+treatment.
 
 **Why does the phone take the photo?** The ESP32 we have is a plain dev board
 with no camera. The phone is used only as a camera and a screen; the neural
@@ -258,7 +258,7 @@ Two lessons for the report:
 | **TensorFlow Lite Micro** | `leafdoc.ino` uses `MicroInterpreter` with `MicroMutableOpResolver<6>`: only the needed operators are linked in. There is no OS, no dynamic model loading and no file system: the model is a `const` byte array in flash |
 | **INT8 quantization** | `convert_to_tflite()` does full-integer post-training quantization (`TFLITE_BUILTINS_INT8`, int8 input/output) calibrated with a representative dataset. Weights use per-channel scales; activations use per-tensor scale + zero point |
 | **Integer input pipeline** | Pixel → int8 is `round((p/127.5 − 1)/scale) + zero_point`. With only 256 possible pixel values, the ESP32 precomputes a lookup table at boot, so each pixel costs one table lookup |
-| **Model compression** | 9.9 MB → 315 KB (31× smaller than LeafScan) through: a lighter architecture (V2 α 1.0 → V1 α 0.25), smaller input (224 → 64 px, 12× fewer pixels), fewer classes (38 → 7) and int8 weights (2.7×) |
+| **Model compression** | 9.9 MB → 315 KB (31× smaller than the server model) through: a lighter architecture (V2 α 1.0 → V1 α 0.25), smaller input (224 → 64 px, 12× fewer pixels), fewer classes (38 → 7) and int8 weights (2.7×) |
 | **Architecture choice for quantization** | MobileNetV1's ReLU6-bounded activations quantize almost losslessly; MobileNetV2's linear bottlenecks lost 3–5 pts (section 6) |
 | **Model → firmware** | `write_c_array()` is Python's equivalent of `xxd -i`. It produces `model_data.cc` with `alignas(16)` so TFLM reads the flatbuffer in place, straight from flash |
 | **Tensor arena** | One block of RAM holds all activations. TFLM's memory planner reuses buffers whose tensors are no longer needed. We estimate the need offline (liveness analysis in `estimate_arena_bytes()`), measure it with TFLM on the PC, and the firmware prints `arena_used_bytes()` |
@@ -276,8 +276,8 @@ Two lessons for the report:
 
 ```bash
 cd tinyml
-python3.13 -m venv --system-site-packages .venv      # reuses an installed TensorFlow
-.venv/bin/pip install matplotlib                      # (or: pip install tensorflow matplotlib)
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 # download the 7-class PlantVillage subset (~150 MB): see data/README.md
 SSL_CERT_FILE=$(.venv/bin/python -m certifi) .venv/bin/python train_tiny_model.py --data_dir data/pv_src/raw/color
 ```

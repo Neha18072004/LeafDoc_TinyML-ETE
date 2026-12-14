@@ -12,8 +12,7 @@ ESP32**. The app:
    - the inference time measured **on the ESP32**
    - the top-3 predictions
    - your photo next to the exact 64×64 image the model saw
-   - disease info and treatment, ported from the LeafScan web app
-     (`lib/disease_info.dart`)
+   - disease info and treatment (`lib/disease_info.dart`)
 
 It works fully offline: no internet and no server, only the phone and the
 ESP32 (ideally over the ESP32's own `LeafDoc` hotspot).
@@ -56,7 +55,7 @@ on, otherwise the offline answers are used.
 | `lib/gemini_client.dart` | Google Gemini REST client (model auto-selection, errors) |
 | `lib/assistant.dart` | Assistant prompt (profile + last scan) and offline answers |
 | `lib/history_store.dart` | Saves scans and photos in the app's folder |
-| `lib/disease_info.dart` | Disease / treatment data, ported from `frontend/src/App.jsx` |
+| `lib/disease_info.dart` | Disease / treatment data |
 | `test/` | 17 tests: preprocessing (byte-identical to Python), storage, PIN, assistant, Gemini (mocked), screens, end-to-end with the mock ESP32 |
 
 ## Run on your iPhone
@@ -67,8 +66,10 @@ on, otherwise the offline answers are used.
    The bundle ID is `com.neeeha.leafdoc`.
 3. From `tinyml/app/`, run:
    ```bash
-   flutter run --release
+   flutter run --release --dart-define-from-file=secrets.json
    ```
+   (Create `secrets.json` first by copying `secrets.example.json` and adding
+   your Gemini key, or leave out the `--dart-define-from-file` part.)
    Use a Release build: debug builds close on launch when started without a debugger.
 4. The first time: on the iPhone go to *Settings → General → VPN & Device
    Management*, and trust your developer certificate.
